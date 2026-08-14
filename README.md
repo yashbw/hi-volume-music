@@ -12,7 +12,8 @@
 
 With a stunning **glassmorphism UI**, dynamic ambient wallpapers, and a sweeping mesh-gradient full-screen player, hi-volume delivers an immersive listening experience that feels native and premium.
 
-![App Preview](https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop) *(Placeholder for a screenshot of your app)*
+<img width="1913" height="901" alt="Screenshot 2026-08-14 231343" src="https://github.com/user-attachments/assets/dcb7d40b-1b66-4b0a-915b-31e3ead575ba" />
+
 
 ## ✨ Key Features
 

@@ -13,10 +13,10 @@ const Sidebar = ({ currentView, setCurrentView, musicLang }) => {
   ];
 
   return (
-    <div className="sidebar" style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(20px)' }}>
-      <div className="sidebar-logo" style={{ marginBottom: '40px' }}>
-        <Disc size={28} color="var(--essential-bright-accent)" />
-        <span>hi-volume</span>
+    <div className="sidebar" style={{ background: 'var(--sidebar-bg)', backdropFilter: 'blur(20px)' }}>
+      <div className="sidebar-logo" style={{ marginBottom: '40px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <img src="/logo.png" alt="hi-volume logo" style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'contain' }} />
+        <span style={{ fontSize: '22px', fontWeight: '800', tracking: '-0.5px' }}>hi-volume</span>
       </div>
 
       <nav className="sidebar-nav">
@@ -41,11 +41,11 @@ const Sidebar = ({ currentView, setCurrentView, musicLang }) => {
                 style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s ease' }} 
                 className="nav-item"
               >
-                <div style={{ width: '40px', height: '40px', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-base)' }}>
+                <div style={{ width: '40px', height: '40px', backgroundColor: 'var(--glass-border)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-highlight)' }}>
                   {playlist.icon}
                 </div>
                 <div>
-                  <div style={{ color: '#fff', fontSize: '14px', fontWeight: '500', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '140px' }}>{playlist.title}</div>
+                  <div style={{ color: 'var(--text-highlight)', fontSize: '14px', fontWeight: '500', marginBottom: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '140px' }}>{playlist.title}</div>
                   <div style={{ color: 'var(--text-subdued)', fontSize: '11px' }}>Playlist • hi-volume</div>
                 </div>
               </div>

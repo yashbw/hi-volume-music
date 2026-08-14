@@ -9,10 +9,40 @@ const backgroundImages = [
   'https://images.unsplash.com/photo-1574169208507-84376144848b?q=80&w=2000&auto=format&fit=crop' // soft liquid
 ];
 
+// Helper to detect user's language based on their browser/system region
+const detectUserLanguage = () => {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && (tz.toLowerCase().includes('calcutta') || tz.toLowerCase().includes('kolkata'))) {
+      return 'Hindi';
+    }
+  } catch (e) {}
+
+  const langCode = navigator.language || navigator.userLanguage || 'en';
+  
+  // Explicitly check for Indian region (e.g. 'en-IN', 'hi-IN') to map to Hindi
+  if (langCode.toLowerCase().includes('in')) {
+    return 'Hindi';
+  }
+  
+  const prefix = langCode.split('-')[0].toLowerCase();
+  
+  switch (prefix) {
+    case 'es': return 'Spanish';
+    case 'hi': return 'Hindi';
+    case 'fr': return 'French';
+    case 'de': return 'German';
+    case 'ja': return 'Japanese';
+    case 'ko': return 'Korean';
+    case 'ar': return 'Arabic';
+    default: return 'All'; // Fallback to global
+  }
+};
+
 function App() {
   const [theme, setTheme] = useState('dark');
   const [uiLang, setUiLang] = useState('English');
-  const [musicLang, setMusicLang] = useState('All');
+  const [musicLang, setMusicLang] = useState(detectUserLanguage());
   
   const [currentView, setCurrentView] = useState('home');
   const [bgImage, setBgImage] = useState('');
@@ -39,8 +69,8 @@ function App() {
       backgroundAttachment: 'fixed',
       position: 'relative'
     }}>
-      {/* Dark overlay to make UI readable over random wallpapers */}
-      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 0 }}></div>
+      {/* Dynamic overlay to make UI readable over random wallpapers */}
+      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: theme === 'dark' ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.5)', zIndex: 0 }}></div>
       
       <div className="main-wrapper" style={{ zIndex: 1, position: 'relative' }}>
         <Sidebar 

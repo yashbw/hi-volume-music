@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, User, Play, Pause, Search, Heart, Settings, LogOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, User, Play, Pause, Search, Heart, LogOut, Sun, Moon, Globe } from 'lucide-react';
 import { mixCards } from '../data/mockData';
 import { usePlayer } from '../context/PlayerContext';
 
@@ -89,7 +89,6 @@ const Section = ({ title, cards, isPlaying, currentTrack, playTrack, togglePlay,
 const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang, currentView }) => {
   const { currentTrack, isPlaying, playTrack, togglePlay, toggleLike, likedSongs } = usePlayer();
   const [searchQuery, setSearchQuery] = useState('');
-  const [showSettings, setShowSettings] = useState(false);
   const [apiResults, setApiResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
 
@@ -137,19 +136,6 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
     loadHomepage();
   }, [musicLang]);
 
-
-
-  // Close Settings on Click Outside
-  const settingsRef = React.useRef(null);
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (settingsRef.current && !settingsRef.current.contains(event.target)) {
-        setShowSettings(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [settingsRef]);
 
   // YouTube API Global Search Logic
   useEffect(() => {
@@ -227,49 +213,34 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
           </div>
         </div>
         
-        <div className="user-controls" style={{ position: 'relative' }} ref={settingsRef}>
-          <button className="profile-btn" onClick={() => setShowSettings(!showSettings)} style={{ background: 'transparent', border: 'none' }}>
-            <Settings size={24} />
+        <div className="user-controls" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          
+          {/* Direct Language Selector */}
+          <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--glass-bg)', padding: '6px 12px', borderRadius: '500px', backdropFilter: 'blur(10px)', border: '1px solid var(--glass-border)', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>
+            <Globe size={16} color="var(--text-subdued)" style={{ marginRight: '8px' }} />
+            <select className="lang-select" value={musicLang} onChange={(e) => setMusicLang(e.target.value)} style={{ background: 'transparent', color: 'var(--text-highlight)', border: 'none', outline: 'none', fontSize: '13px', fontWeight: '600', cursor: 'pointer', appearance: 'none' }}>
+              <option value="All">Global (All)</option>
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="Hindi">Hindi</option>
+              <option value="French">French</option>
+              <option value="German">German</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Korean">Korean</option>
+              <option value="Arabic">Arabic</option>
+            </select>
+          </div>
+          
+          {/* Direct Theme Toggle Button */}
+          <button 
+            className="profile-btn" 
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} 
+            style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}
+            title="Toggle Theme"
+          >
+            {theme === 'dark' ? <Sun size={20} color="var(--text-highlight)" /> : <Moon size={20} color="var(--text-highlight)" />}
           </button>
           
-          {showSettings && (
-            <div style={{ position: 'absolute', top: '100%', right: '0', marginTop: '12px', backgroundColor: 'var(--glass-bg)', backdropFilter: 'blur(30px)', border: '1px solid var(--glass-border)', padding: '16px', borderRadius: '16px', width: '220px', zIndex: 100, boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-subdued)', marginBottom: '4px' }}>Theme</label>
-                <select value={theme} onChange={(e) => setTheme(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '8px', backgroundColor: 'var(--bg-highlight)', color: 'var(--text-highlight)', border: 'none', outline: 'none' }}>
-                  <option value="dark">Dark Mode</option>
-                  <option value="light">Light Mode</option>
-                </select>
-              </div>
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-subdued)', marginBottom: '4px' }}>UI Language</label>
-                <select value={uiLang} onChange={(e) => setUiLang(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '8px', backgroundColor: 'var(--bg-highlight)', color: 'var(--text-highlight)', border: 'none', outline: 'none' }}>
-                  <option value="English">English</option>
-                  <option value="Spanish">Spanish</option>
-                  <option value="Hindi">Hindi</option>
-                  <option value="French">French</option>
-                  <option value="German">German</option>
-                  <option value="Japanese">Japanese</option>
-                  <option value="Korean">Korean</option>
-                  <option value="Arabic">Arabic</option>
-                </select>
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-subdued)', marginBottom: '4px' }}>Music Language Filter</label>
-                <select value={musicLang} onChange={(e) => setMusicLang(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '8px', backgroundColor: 'var(--bg-highlight)', color: 'var(--text-highlight)', border: 'none', outline: 'none' }}>
-                  <option value="All">Global (All)</option>
-                  <option value="English">English</option>
-                  <option value="Spanish">Spanish</option>
-                  <option value="Hindi">Hindi</option>
-                  <option value="French">French</option>
-                  <option value="German">German</option>
-                  <option value="Japanese">Japanese</option>
-                  <option value="Korean">Korean</option>
-                  <option value="Arabic">Arabic</option>
-                </select>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
@@ -338,16 +309,16 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
         ) : (
           <>
             <div style={{ marginBottom: '32px' }}>
-              <h1 style={{ fontSize: '42px', fontWeight: '800', marginBottom: '8px', background: 'linear-gradient(to right, #fff, rgba(255,255,255,0.6))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              <h1 style={{ fontSize: '42px', fontWeight: '800', marginBottom: '8px', color: 'var(--text-highlight)' }}>
                 Explore
               </h1>
               <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#4ade80', boxShadow: '0 0 10px #4ade80' }}></div>
-                  <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', fontWeight: '600' }}>Live Listeners: {(Math.floor(Math.random() * 5000) + 12000).toLocaleString()}</span>
+                  <span style={{ fontSize: '13px', color: 'var(--text-base)', fontWeight: '600' }}>Live Listeners: {(Math.floor(Math.random() * 5000) + 12000).toLocaleString()}</span>
                 </div>
-                <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>•</div>
-                <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', fontWeight: '600' }}>Monthly Users: 2.4M</div>
+                <div style={{ fontSize: '13px', color: 'var(--text-subdued)' }}>•</div>
+                <div style={{ fontSize: '13px', color: 'var(--text-base)', fontWeight: '600' }}>Monthly Users: 2.4M</div>
               </div>
             </div>
             
@@ -359,15 +330,15 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
             <Section title={`Mood: Chill${musicLang !== 'All' ? ` (${musicLang})` : ''}`} cards={moodChill} isPlaying={isPlaying} currentTrack={currentTrack} playTrack={playTrack} togglePlay={togglePlay} toggleLike={toggleLike} likedSongs={likedSongs} />
             
             {/* Footer Description */}
-            <div style={{ marginTop: '60px', marginBottom: '40px', padding: '40px', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: '24px', textAlign: 'center', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.05)' }}>
-              <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.6)', lineHeight: '1.6', maxWidth: '800px', margin: '0 auto' }}>
+            <div style={{ marginTop: '60px', marginBottom: '40px', padding: '40px', backgroundColor: 'var(--glass-bg)', borderRadius: '24px', textAlign: 'center', backdropFilter: 'blur(10px)', border: '1px solid var(--glass-border)' }}>
+              <p style={{ fontSize: '15px', color: 'var(--text-subdued)', lineHeight: '1.6', maxWidth: '800px', margin: '0 auto' }}>
                 Discover, search, and enjoy your favorite music in one simple and beautiful music player. Create playlists, manage your favorite tracks, explore artists and albums, and enjoy a smooth listening experience with a modern, responsive interface.
               </p>
               <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
                 <a href="https://github.com/yashbw/hi-volume-music" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--essential-bright-accent)', textDecoration: 'none', fontSize: '14px', fontWeight: 'bold' }}>
                   ⭐ View this project on GitHub
                 </a>
-                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>© 2026 hi-volume. All rights reserved.</div>
+                <div style={{ fontSize: '12px', color: 'var(--text-subdued)', opacity: 0.7 }}>© 2026 hi-volume. All rights reserved.</div>
               </div>
             </div>
           </>

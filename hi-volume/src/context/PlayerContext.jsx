@@ -12,6 +12,7 @@ export const PlayerProvider = ({ children }) => {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [playerInstance, setPlayerInstance] = useState(null); 
+  const [currentPlaylist, setCurrentPlaylist] = useState(mixCards);
   const [likedSongs, setLikedSongs] = useState(() => {
     const saved = localStorage.getItem('likedSongs');
     return saved ? JSON.parse(saved) : [];
@@ -45,7 +46,8 @@ export const PlayerProvider = ({ children }) => {
     }
   }, [volume, playerInstance]);
 
-  const playTrack = (track) => {
+  const playTrack = (track, playlist = null) => {
+    if (playlist) setCurrentPlaylist(playlist);
     if (currentTrack?.id === track.id) {
       togglePlay();
       return;
@@ -89,22 +91,24 @@ export const PlayerProvider = ({ children }) => {
 
   const playNext = () => {
     if (!currentTrack) return;
-    const originalId = typeof currentTrack.id === 'string' && currentTrack.id.startsWith('rec-') 
-      ? parseInt(currentTrack.id.replace('rec-', '')) 
-      : currentTrack.id;
-    const currentIndex = mixCards.findIndex(t => t.id === originalId);
-    const nextIndex = (currentIndex + 1) % mixCards.length;
-    playTrack(mixCards[nextIndex]);
+    const currentIndex = currentPlaylist.findIndex(t => t.id === currentTrack.id);
+    if (currentIndex !== -1) {
+      const nextIndex = (currentIndex + 1) % currentPlaylist.length;
+      playTrack(currentPlaylist[nextIndex]);
+    } else {
+      playTrack(currentPlaylist[0]);
+    }
   };
 
   const playPrev = () => {
     if (!currentTrack) return;
-    const originalId = typeof currentTrack.id === 'string' && currentTrack.id.startsWith('rec-') 
-      ? parseInt(currentTrack.id.replace('rec-', '')) 
-      : currentTrack.id;
-    const currentIndex = mixCards.findIndex(t => t.id === originalId);
-    const prevIndex = (currentIndex - 1 + mixCards.length) % mixCards.length;
-    playTrack(mixCards[prevIndex]);
+    const currentIndex = currentPlaylist.findIndex(t => t.id === currentTrack.id);
+    if (currentIndex !== -1) {
+      const prevIndex = (currentIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
+      playTrack(currentPlaylist[prevIndex]);
+    } else {
+      playTrack(currentPlaylist[0]);
+    }
   };
 
   const handlePlayerReady = (event) => {
@@ -135,6 +139,8 @@ export const PlayerProvider = ({ children }) => {
       duration,
       volume,
       likedSongs,
+      setCurrentTrack,
+      setCurrentPlaylist,
       playTrack,
       togglePlay,
       seek,

@@ -142,8 +142,8 @@ const Player = () => {
       )}
 
       {/* NORMAL BOTTOM PLAYER BAR */}
-      <div className="player-container">
-        <div className="now-playing">
+      <div className="player-container" onClick={() => setIsFullScreen(true)} style={{ cursor: 'pointer' }}>
+        <div className="now-playing" onClick={(e) => e.stopPropagation()}>
           <div className="cover-art-container" style={{ position: 'relative', overflow: 'hidden' }}>
             {track.youtubeId ? (
               <>
@@ -171,7 +171,7 @@ const Player = () => {
           )}
         </div>
 
-        <div className="player-controls">
+        <div className="player-controls" onClick={(e) => e.stopPropagation()}>
           <div className="control-buttons">
             <button className="ctrl-btn" onClick={() => setIsShuffle(!isShuffle)}>
               <Shuffle size={16} color={isShuffle ? "var(--essential-bright-accent)" : "currentColor"} />
@@ -196,16 +196,7 @@ const Player = () => {
           </div>
         </div>
 
-        <div className="right-controls">
-          <button className="ctrl-btn" onClick={() => setShowLyrics(!showLyrics)}>
-            <Mic2 size={16} color={showLyrics ? "var(--essential-bright-accent)" : "currentColor"} />
-          </button>
-          <button className="ctrl-btn" onClick={() => setShowQueue(!showQueue)}>
-            <ListMusic size={16} color={showQueue ? "var(--essential-bright-accent)" : "currentColor"} />
-          </button>
-          <button className="ctrl-btn" onClick={() => setShowDevices(!showDevices)}>
-            <MonitorSpeaker size={16} color={showDevices ? "var(--essential-bright-accent)" : "currentColor"} />
-          </button>
+        <div className="right-controls" onClick={(e) => e.stopPropagation()}>
           <div className="volume-bar" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button className="ctrl-btn" onClick={() => changeVolume(volume > 0 ? 0 : 1)}><Volume2 size={16} /></button>
             <div className="progress-bar-container" onClick={handleVolume}>

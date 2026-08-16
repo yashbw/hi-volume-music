@@ -64,7 +64,7 @@ const Section = ({ title, cards, isPlaying, currentTrack, playTrack, togglePlay,
           const isLiked = likedSongs.includes(card.id);
           
           return (
-            <div key={uniqueKey} className="card" onClick={() => playTrack(card)} style={{ flex: '0 0 auto', scrollSnapAlign: 'start', marginRight: '16px' }}>
+            <div key={uniqueKey} className="card" onClick={() => playTrack(card, cards)} style={{ flex: '0 0 auto', scrollSnapAlign: 'start', marginRight: '16px' }}>
               <div className="card-img-container">
                 <img src={card.image} alt={card.title} className="card-img" />
                 
@@ -72,7 +72,7 @@ const Section = ({ title, cards, isPlaying, currentTrack, playTrack, togglePlay,
                   <Heart size={20} fill={isLiked ? "var(--essential-bright-accent)" : "none"} color={isLiked ? "var(--essential-bright-accent)" : "currentColor"} />
                 </button>
                 
-                <button className="play-button" onClick={(e) => { e.stopPropagation(); if (currentTrack?.id === card.id) togglePlay(); else playTrack(card); }} style={{ opacity: isCardPlaying ? 1 : '' }}>
+                <button className="play-button" onClick={(e) => { e.stopPropagation(); if (currentTrack?.id === card.id) togglePlay(); else playTrack(card, cards); }} style={{ opacity: isCardPlaying ? 1 : '' }}>
                   {isCardPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" style={{ marginLeft: '4px' }} />}
                 </button>
               </div>
@@ -86,9 +86,8 @@ const Section = ({ title, cards, isPlaying, currentTrack, playTrack, togglePlay,
   );
 };
 
-const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang, currentView }) => {
-  const { currentTrack, isPlaying, playTrack, togglePlay, toggleLike, likedSongs } = usePlayer();
-  const [searchQuery, setSearchQuery] = useState('');
+const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang, currentView, setCurrentView, searchQuery, setSearchQuery }) => {
+  const { currentTrack, setCurrentTrack, setCurrentPlaylist, isPlaying, playTrack, togglePlay, toggleLike, likedSongs } = usePlayer();
   const [apiResults, setApiResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
 
@@ -131,10 +130,16 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
       // 6. Top 20
       const top = await fetchYouTubePlaylists(`top trending ${lang} song official music video`, 20);
       setTop20(top || mixCards);
+
+      // Auto-load track into player bar
+      if (!currentTrack && hits && hits.length > 0) {
+        setCurrentTrack(hits[0]);
+        setCurrentPlaylist(hits);
+      }
     };
     
     loadHomepage();
-  }, [musicLang]);
+  }, [musicLang, currentTrack, setCurrentTrack, setCurrentPlaylist]);
 
 
   // YouTube API Global Search Logic
@@ -160,12 +165,12 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
-  const handlePlayClick = (card, e) => {
+  const handlePlayClick = (card, cards, e) => {
     e.stopPropagation();
     if (currentTrack?.id === card.id) {
       togglePlay();
     } else {
-      playTrack(card);
+      playTrack(card, cards);
     }
   };
   
@@ -183,10 +188,10 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
       
       <div className="top-bar">
         <div className="top-bar-nav">
-          <button className="nav-btn">
+          <button className="nav-btn" onClick={() => window.history.back()}>
             <ChevronLeft size={24} />
           </button>
-          <button className="nav-btn">
+          <button className="nav-btn" onClick={() => window.history.forward()}>
             <ChevronRight size={24} />
           </button>
           
@@ -220,9 +225,20 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
             <Globe size={16} color="var(--text-subdued)" style={{ marginRight: '8px' }} />
             <select className="lang-select" value={musicLang} onChange={(e) => setMusicLang(e.target.value)} style={{ background: 'transparent', color: 'var(--text-highlight)', border: 'none', outline: 'none', fontSize: '13px', fontWeight: '600', cursor: 'pointer', appearance: 'none' }}>
               <option value="All">Global (All)</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Bengali">Bengali</option>
+              <option value="Telugu">Telugu</option>
+              <option value="Marathi">Marathi</option>
+              <option value="Tamil">Tamil</option>
+              <option value="Urdu">Urdu</option>
+              <option value="Gujarati">Gujarati</option>
+              <option value="Kannada">Kannada</option>
+              <option value="Odia">Odia</option>
+              <option value="Malayalam">Malayalam</option>
+              <option value="Punjabi">Punjabi</option>
+              <option value="Assamese">Assamese</option>
               <option value="English">English</option>
               <option value="Spanish">Spanish</option>
-              <option value="Hindi">Hindi</option>
               <option value="French">French</option>
               <option value="German">German</option>
               <option value="Japanese">Japanese</option>
@@ -253,7 +269,7 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
                 const isCardPlaying = currentTrack?.id === card.id && isPlaying;
                 const isLiked = true;
                 return (
-                  <div key={card.id} className="card" onClick={() => playTrack(card)}>
+                  <div key={card.id} className="card" onClick={() => playTrack(card, likedCards)}>
                     <div className="card-img-container">
                       <img src={card.image} alt={card.title} className="card-img" />
                       
@@ -261,7 +277,7 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
                         <Heart size={20} fill={isLiked ? "var(--essential-bright-accent)" : "none"} color={isLiked ? "var(--essential-bright-accent)" : "currentColor"} />
                       </button>
                       
-                      <button className="play-button" onClick={(e) => handlePlayClick(card, e)} style={{ opacity: isCardPlaying ? 1 : '' }}>
+                      <button className="play-button" onClick={(e) => handlePlayClick(card, likedCards, e)} style={{ opacity: isCardPlaying ? 1 : '' }}>
                         {isCardPlaying ? 
                           <Pause size={24} fill="currentColor" /> : 
                           <Play size={24} fill="currentColor" style={{ marginLeft: '4px' }} />
@@ -285,13 +301,13 @@ const MainView = ({ theme, setTheme, uiLang, setUiLang, musicLang, setMusicLang,
                 const isCardPlaying = currentTrack?.id === card.id && isPlaying;
                 const isLiked = likedSongs.includes(card.id);
                 return (
-                  <div key={card.id} className="card" onClick={() => playTrack(card)}>
+                  <div key={card.id} className="card" onClick={() => playTrack(card, apiResults)}>
                     <div className="card-img-container">
                       <img src={card.image} alt={card.title} className="card-img" />
                       <button className="play-button" onClick={(e) => handleLikeClick(card, e)} style={{ right: '70px', backgroundColor: 'rgba(255,255,255,0.2)', opacity: isLiked ? 1 : '' }}>
                         <Heart size={20} fill={isLiked ? "var(--essential-bright-accent)" : "none"} color={isLiked ? "var(--essential-bright-accent)" : "currentColor"} />
                       </button>
-                      <button className="play-button" onClick={(e) => handlePlayClick(card, e)} style={{ opacity: isCardPlaying ? 1 : '' }}>
+                      <button className="play-button" onClick={(e) => handlePlayClick(card, apiResults, e)} style={{ opacity: isCardPlaying ? 1 : '' }}>
                         {isCardPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" style={{ marginLeft: '4px' }} />}
                       </button>
                     </div>

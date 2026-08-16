@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Home, Disc, ListMusic, TrendingUp, Sparkles, Flame, Headphones } from 'lucide-react';
 
-const Sidebar = ({ currentView, setCurrentView, musicLang }) => {
+const Sidebar = ({ currentView, setCurrentView, musicLang, searchQuery, setSearchQuery }) => {
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   const langDisplay = musicLang === 'All' ? 'Global' : musicLang;
 
   const dynamicPlaylists = [
@@ -19,11 +26,16 @@ const Sidebar = ({ currentView, setCurrentView, musicLang }) => {
         <span style={{ fontSize: '22px', fontWeight: '800', tracking: '-0.5px' }}>hi-volume</span>
       </div>
 
+      <div style={{ padding: '0 24px', marginBottom: '16px', color: 'var(--text-subdued)', fontSize: '15px', fontWeight: '700', letterSpacing: '2px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <span style={{ width: '6px', height: '6px', backgroundColor: 'var(--essential-bright-accent)', borderRadius: '50%', boxShadow: '0 0 8px var(--essential-bright-accent)' }}></span>
+        {currentTime.toLocaleTimeString('en-US', { hour12: false })}
+      </div>
+
       <nav className="sidebar-nav">
-        <a href="#" className={`nav-item ${currentView === 'home' ? 'active' : ''}`} onClick={() => setCurrentView('home')}>
+        <div className={`nav-item ${currentView === 'home' && !searchQuery ? 'active' : ''}`} onClick={() => { setCurrentView('home'); setSearchQuery(''); }}>
           <Home />
           <span>Home</span>
-        </a>
+        </div>
       </nav>
 
       <div className="library-section" style={{ marginTop: '24px' }}>
@@ -38,6 +50,7 @@ const Sidebar = ({ currentView, setCurrentView, musicLang }) => {
             {dynamicPlaylists.map((playlist, idx) => (
               <div 
                 key={idx}
+                onClick={() => { setCurrentView('home'); setSearchQuery(playlist.title); }}
                 style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s ease' }} 
                 className="nav-item"
               >
